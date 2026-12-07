@@ -38,6 +38,14 @@ jobs:
         run: make lint
       - name: Test
         run: make test
+      - name: dbt recipes name an interpreter
+        run: |
+          recipe=$(make -n dbt-build)
+          printf '%s\n' "$recipe"
+          case "$recipe" in
+            *python*' -m transform.dbt_main'*) ;;
+            *) echo "dbt-build does not invoke python" >&2; exit 1 ;;
+          esac
       - name: dbt build
         run: |
           python -c "from pathlib import Path; from tests.pix_warehouse import write_sample_raw; write_sample_raw(Path('data/raw'))"

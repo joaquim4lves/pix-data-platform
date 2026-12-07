@@ -2,17 +2,19 @@
 
 AIRFLOW_SERVICES := airflow-apiserver airflow-scheduler airflow-dag-processor
 
-DBT_PROJECT := transform/dbt
-# Flags follow the subcommand. dbt 1.12 accepts --project-dir there.
-DBT := $(PY) -m transform.dbt_main
-DBT_FLAGS := --project-dir $(DBT_PROJECT) --profiles-dir $(DBT_PROJECT)
-
 PYTHON ?= python3
 VENV := .venv
 PY := $(PYTHON)
 ifneq ($(wildcard $(VENV)/bin/python),)
 PY := $(VENV)/bin/python
 endif
+
+# := freezes the value at this line. DBT has to come after PY, or the
+# recipe is " -m transform.dbt_main" and the leading "-" hides the failure.
+DBT_PROJECT := transform/dbt
+DBT := $(PY) -m transform.dbt_main
+# Flags follow the subcommand. dbt 1.12 accepts --project-dir there.
+DBT_FLAGS := --project-dir $(DBT_PROJECT) --profiles-dir $(DBT_PROJECT)
 
 ifneq ($(wildcard .env),)
 include .env
